@@ -76,7 +76,8 @@ nav button.on{color:#7c3aed;font-weight:700}
   <h1>✨ Inspo Goals</h1>
   <p>Inicia sesión para ver tus metas en todos tus dispositivos.</p>
   <input id="em" type="email" placeholder="Correo" autocomplete="email">
-  <input id="pw" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
+  <input id="pw" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password" style="margin-bottom:4px">
+<label style="font-size:14px;color:#6b6580;display:block;margin-bottom:12px"><input type="checkbox" id="showpw" style="width:auto;margin:0 6px 0 0"> Mostrar contraseña</label>
   <div id="err"></div>
   <button class="btn" id="bin">Entrar</button>
   <button class="btn sec" id="bup">Crear cuenta</button>
@@ -168,7 +169,7 @@ const doAuth = async fn => {
 };
 $('bin').onclick = () => doAuth(signInWithEmailAndPassword);
 $('bup').onclick = () => doAuth(createUserWithEmailAndPassword);
-$('out').onclick = () => signOut(auth);
+$('showpw').onchange = e => { $('pw').type = e.target.checked ? 'text' : 'password'; };
 
 onAuthStateChanged(auth, u => {
   user = u;
