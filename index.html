@@ -1,201 +1,330 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inspo Goals">
 <link rel="manifest" href="manifest.json">
 <title>Inspo Goals</title>
 <style>
-  *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:#faf5ff;color:#1f2937;padding-bottom:140px}
-  header{padding:16px;font-size:22px;font-weight:700;color:#6d28d9}
-  main{max-width:480px;margin:0 auto;padding:0 12px}
-  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e5e7eb;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-  nav button{flex:1;padding:14px 0;border:0;background:none;font-size:13px;color:#9ca3af}
-  nav button.on{color:#7c3aed;font-weight:700}
-  .fab{position:fixed;right:18px;bottom:76px;width:56px;height:56px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:30px;box-shadow:0 4px 12px #0003;z-index:6}
-  .card{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:10px;box-shadow:0 1px 4px #0001}
-  .chk{width:24px;height:24px;border-radius:50%;border:2px solid #d1d5db;background:none;flex-shrink:0;margin-top:2px;color:#fff;font-size:14px}
-  .chk.on{background:#22c55e;border-color:#22c55e}
-  .body{flex:1;min-width:0}
-  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;color:#fff;margin-right:4px}
-  .note{font-size:14px;margin:6px 0}
-  .note.done{text-decoration:line-through;color:#9ca3af}
-  .row{display:flex;gap:12px;font-size:12px}
-  .row a,.row button{color:#7c3aed;background:none;border:0;font-size:12px;text-decoration:none;padding:0}
-  .x{background:none;border:0;color:#d1d5db;font-size:18px}
-  h3{font-size:13px;color:#6b7280;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px}
-  .empty{text-align:center;color:#9ca3af;font-size:14px;padding:30px 0}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .chip{padding:6px 12px;border-radius:99px;border:1px solid #e5e7eb;background:#fff;font-size:13px;color:#4b5563}
-  .chip.on{color:#fff;border-color:transparent}
-  /* calendar */
-  .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .calhead button{border:0;background:#fff;border-radius:10px;padding:8px 14px;font-size:16px}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
-  .wd{text-align:center;font-size:11px;color:#9ca3af}
-  .day{aspect-ratio:1;background:#fff;border:2px solid transparent;border-radius:10px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-  .day.today{color:#7c3aed;font-weight:700}
-  .day.sel{border-color:#7c3aed}
-  .dots{display:flex;gap:2px;height:6px}
-  .dots i{width:6px;height:6px;border-radius:50%}
-  /* sheet */
-  #sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:10}
-  #sheet.open{display:flex}
-  .panel{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto}
-  input[type=text],input[type=date]{width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font-size:15px}
-  .btn{padding:12px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-size:15px;font-weight:600}
-  .btn.ghost{background:#f3e8ff;color:#7c3aed}
-  .flex{display:flex;gap:8px}
-  .flex>*{flex:1}
-  .opt{padding:10px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font-size:14px}
-  .opt.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
-  .catrow{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:14px}
-  .catrow span{flex:1}
-  input[type=color]{width:36px;height:36px;border:0;background:none;padding:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f6f4fb;color:#1f1b2e}
+button,input,select,textarea{font:inherit}
+#auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px;max-width:420px;margin:auto}
+#auth h1{margin:0 0 6px;font-size:28px}
+#auth p{color:#6b6580;margin:0 0 20px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9d4e8;border-radius:12px;background:#fff;margin-bottom:10px;font-size:16px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:600;font-size:16px;margin-bottom:10px}
+.btn.sec{background:#ece7fa;color:#5b21b6}
+.btn.del{background:#fee2e2;color:#b91c1c}
+#err{color:#b91c1c;font-size:14px;min-height:20px;margin-bottom:8px}
+#app{display:none;padding-bottom:150px}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px 8px}
+header h1{margin:0;font-size:24px}
+header button{background:none;border:0;color:#7c3aed;font-weight:600}
+main{padding:0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px}
+.chip{white-space:nowrap;padding:7px 13px;border-radius:99px;background:#fff;border:1px solid #e1dcf0;font-size:14px}
+.chip.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+h3{margin:16px 4px 8px;font-size:14px;color:#6b6580;text-transform:uppercase;letter-spacing:.04em}
+.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 3px rgba(60,40,120,.08)}
+.card.done .t{text-decoration:line-through;color:#9a94ad}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid #c9c1e3;background:#fff;flex:none;color:#fff;font-size:16px;line-height:1;padding:0}
+.card.done .ck{background:#22c55e;border-color:#22c55e}
+.body{flex:1;min-width:0}
+.t{font-weight:600;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:#6b6580;align-items:center}
+.tag{padding:2px 8px;border-radius:99px;color:#fff;font-size:12px}
+.pl{background:#ece7fa;color:#5b21b6;padding:2px 8px;border-radius:99px}
+.meta a{color:#7c3aed;font-weight:600;text-decoration:none}
+.empty{text-align:center;color:#9a94ad;padding:40px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e8e4f3;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 4px;background:none;border:0;color:#9a94ad;font-size:13px}
+nav button.on{color:#7c3aed;font-weight:700}
+.fab{position:fixed;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:30px;box-shadow:0 6px 16px rgba(124,58,237,.4)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:10}
+#sheet.open{display:flex}
+.panel{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 12px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row button{flex:1;padding:10px;border-radius:12px;border:1px solid #d9d4e8;background:#fff}
+.row button.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+#plat{font-size:13px;color:#7c3aed;margin:-4px 0 10px;min-height:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:#9a94ad;padding:4px 0}
+.day{aspect-ratio:1;border-radius:12px;background:#fff;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;gap:2px}
+.day.out{background:none}
+.day.today{border:2px solid #7c3aed}
+.day.sel{background:#7c3aed;color:#fff}
+.dots{display:flex;gap:2px;height:6px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#f59e0b}
+.calh{display:flex;justify-content:space-between;align-items:center;margin:6px 4px 10px}
+.calh button{background:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:18px}
+.catrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.catrow .dot{width:18px;height:18px;border-radius:50%}
+.catrow span{flex:1}
+.catrow button{background:none;border:0;color:#b91c1c}
+.sync{font-size:12px;color:#9a94ad;text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
-<header>✨ Inspo Goals</header>
-<main id="main"></main>
-<button class="fab" onclick="openSheet()">+</button>
-<nav>
-  <button data-v="today" onclick="go('today')">🎯 Hoy</button>
-  <button data-v="cal" onclick="go('cal')">📅 Calendario</button>
-  <button data-v="cats" onclick="go('cats')">🗂️ Categorías</button>
-</nav>
 
-<div id="sheet" onclick="if(event.target===this)closeSheet()">
+<div id="auth">
+  <h1>✨ Inspo Goals</h1>
+  <p>Inicia sesión para ver tus metas en todos tus dispositivos.</p>
+  <input id="em" type="email" placeholder="Correo" autocomplete="email">
+  <input id="pw" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
+  <div id="err"></div>
+  <button class="btn" id="bin">Entrar</button>
+  <button class="btn sec" id="bup">Crear cuenta</button>
+</div>
+
+<div id="app">
+  <header><h1 id="ttl">Hoy</h1><button id="out">Salir</button></header>
+  <main id="view"></main>
+  <button class="fab" id="fab">+</button>
+  <nav>
+    <button data-tab="hoy" class="on">📌<br>Hoy</button>
+    <button data-tab="cal">📅<br>Calendario</button>
+    <button data-tab="cat">🏷️<br>Categorías</button>
+  </nav>
+</div>
+
+<div id="sheet">
   <div class="panel">
-    <div class="flex" style="align-items:center">
-      <input type="text" id="f-url" placeholder="Link de TikTok, Reel o Pinterest" oninput="updPlat()">
-      <button class="btn ghost" style="flex:0 0 auto" onclick="paste()">Pegar</button>
+    <h2 id="sh-t">Nueva meta</h2>
+    <div class="row"><input id="f-url" placeholder="Link (TikTok, Instagram, Pinterest)" style="margin:0"><button id="paste" style="flex:none;padding:0 14px">Pegar</button></div>
+    <div id="plat"></div>
+    <textarea id="f-note" rows="3" placeholder="¿Qué harás con esta inspiración?"></textarea>
+    <select id="f-cat"></select>
+    <div class="row">
+      <button data-q="0">Hoy</button>
+      <button data-q="1">Mañana</button>
+      <button data-q="x" id="qx">Otro día</button>
     </div>
-    <div id="plat" style="font-size:12px;color:#6b7280"></div>
-    <input type="text" id="f-note" placeholder="¿Qué vas a hacer con esta inspo?">
-    <div class="chips" id="f-cats"></div>
-    <div class="flex" id="f-when"></div>
-    <input type="date" id="f-date" style="display:none">
-    <button class="btn" onclick="addItem()">Guardar meta</button>
+    <input id="f-date" type="date">
+    <button class="btn" id="save">Guardar</button>
+    <button class="btn del" id="del" style="display:none">Eliminar</button>
+    <button class="btn sec" id="cancel">Cancelar</button>
   </div>
 </div>
 
-<script>
-const KEY='inspo-goals-v1';
-const pad=n=>String(n).padStart(2,'0');
-const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{
-  cats:[{id:'c1',name:'Emprendimiento',color:'#7c3aed'},{id:'c2',name:'Feed',color:'#ec4899'},{id:'c3',name:'Personal',color:'#10b981'}],
-  items:[]
+const firebaseConfig = {
+  apiKey: "AIzaSyDFOC71InSg438r4-cuUmYFBS2m4OKqsqw",
+  authDomain: "inspo-goals.firebaseapp.com",
+  projectId: "inspo-goals",
+  storageBucket: "inspo-goals.firebasestorage.app",
+  messagingSenderId: "881487357518",
+  appId: "1:881487357518:web:f71183260cd2c46ea8c51f"
 };
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const fapp = initializeApp(firebaseConfig);
+const auth = getAuth(fapp);
+const db = initializeFirestore(fapp, { localCache: persistentLocalCache() });
 
-let view='today', filterCat='all', calM=new Date(), calSel=iso(new Date()), when='today', formCat=S.cats[0]?.id;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const DEF = () => ({ goals: [], cats: [
+  { id: 'c1', name: 'Emprendimiento', color: '#7c3aed' },
+  { id: 'c2', name: 'Feed', color: '#ec4899' },
+  { id: 'c3', name: 'Personal', color: '#10b981' } ] });
 
-function platform(u){
-  u=u.toLowerCase();
-  if(u.includes('tiktok'))return{n:'TikTok',c:'#111827'};
-  if(u.includes('instagram')||u.includes('instagr.am'))return{n:'Instagram',c:'#e1306c'};
-  if(u.includes('pinterest')||u.includes('pin.it'))return{n:'Pinterest',c:'#e60023'};
-  return{n:'Link',c:'#6b7280'};
-}
-const cat=id=>S.cats.find(c=>c.id===id)||{name:'Sin categoría',color:'#9ca3af'};
+let user = null, data = DEF(), tab = 'hoy', filt = 'all', editId = null, qd = 0;
+let cm = new Date(), selDay = iso(new Date()), unsub = null;
 
-function card(i){
-  const p=platform(i.url),c=cat(i.cat);
-  return `<div class="card">
-    <button class="chk ${i.done?'on':''}" onclick="toggle('${i.id}')">${i.done?'✓':''}</button>
-    <div class="body">
-      <span class="tag" style="background:${p.c}">${p.n}</span><span class="tag" style="background:${c.color}">${esc(c.name)}</span>
-      <div class="note ${i.done?'done':''}">${esc(i.note||'Sin nota')}</div>
-      <div class="row">
-        <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">↗ Abrir inspo</a>
-        ${!i.done&&i.date<=iso(new Date())?`<button onclick="postpone('${i.id}')">→ Mañana</button>`:''}
-        <span style="color:#9ca3af">${i.date}</span>
-      </div>
-    </div>
-    <button class="x" onclick="del('${i.id}')">✕</button>
-  </div>`;
-}
-const list=(arr,msg)=>arr.length?arr.map(card).join(''):`<div class="empty">${msg}</div>`;
-
-function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  const m=document.getElementById('main'),t=iso(new Date()),tm=addDays(1);
-  const pend=S.items.filter(i=>!i.done);
-  if(view==='today'){
-    const late=pend.filter(i=>i.date<t),td=pend.filter(i=>i.date===t),nx=pend.filter(i=>i.date===tm);
-    m.innerHTML=(late.length?`<h3>⚠️ Atrasadas</h3>${list(late)}`:'')+
-      `<h3>Hoy</h3>${list(td,'Nada para hoy ✨ Toca + para agregar')}`+
-      `<h3>Mañana</h3>${list(nx,'Nada para mañana')}`+
-      (S.items.some(i=>i.done&&i.date===t)?`<h3>✅ Hechas hoy</h3>${list(S.items.filter(i=>i.done&&i.date===t))}`:'');
-  }
-  if(view==='cal'){
-    const y=calM.getFullYear(),mo=calM.getMonth();
-    const off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
-    let cells='';
-    for(let k=0;k<off;k++)cells+='<div></div>';
-    for(let d=1;d<=n;d++){
-      const ds=y+'-'+pad(mo+1)+'-'+pad(d);
-      const its=S.items.filter(i=>i.date===ds);
-      const dots=its.slice(0,3).map(i=>`<i style="background:${cat(i.cat).color};${i.done?'opacity:.35':''}"></i>`).join('');
-      cells+=`<button class="day ${ds===t?'today':''} ${ds===calSel?'sel':''}" onclick="calSel='${ds}';render()">${d}<div class="dots">${dots}</div></button>`;
-    }
-    const name=calM.toLocaleDateString('es',{month:'long',year:'numeric'});
-    m.innerHTML=`<div class="calhead"><button onclick="calM=new Date(${y},${mo-1},1);render()">‹</button><b style="text-transform:capitalize">${name}</b><button onclick="calM=new Date(${y},${mo+1},1);render()">›</button></div>
-      <div class="grid">${['L','M','M','J','V','S','D'].map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div>
-      <h3>${calSel}</h3>${list(S.items.filter(i=>i.date===calSel),'Sin metas este día')}`;
-  }
-  if(view==='cats'){
-    const chips=`<button class="chip ${filterCat==='all'?'on':''}" style="${filterCat==='all'?'background:#374151':''}" onclick="filterCat='all';render()">Todas (${S.items.length})</button>`+
-      S.cats.map(c=>`<button class="chip ${filterCat===c.id?'on':''}" style="${filterCat===c.id?'background:'+c.color:''}" onclick="filterCat='${c.id}';render()">${esc(c.name)} (${S.items.filter(i=>i.cat===c.id).length})</button>`).join('');
-    const its=S.items.filter(i=>filterCat==='all'||i.cat===filterCat).sort((a,b)=>a.date.localeCompare(b.date));
-    m.innerHTML=`<div class="chips">${chips}</div>${list(its,'Sin inspos aquí')}
-      <h3>Gestionar categorías</h3>
-      ${S.cats.map(c=>`<div class="catrow"><i style="width:14px;height:14px;border-radius:50%;background:${c.color}"></i><span>${esc(c.name)}</span><button class="x" onclick="delCat('${c.id}')">✕</button></div>`).join('')}
-      <div class="flex" style="align-items:center"><input type="text" id="nc-name" placeholder="Nueva categoría"><input type="color" id="nc-color" value="#f59e0b" style="flex:0 0 40px"><button class="btn" style="flex:0 0 auto" onclick="addCat()">Añadir</button></div>`;
-  }
-}
-const go=v=>{view=v;render();window.scrollTo(0,0)};
-
-function toggle(id){const i=S.items.find(x=>x.id===id);i.done=!i.done;save();render()}
-function del(id){if(confirm('¿Eliminar?')){S.items=S.items.filter(x=>x.id!==id);save();render()}}
-function postpone(id){S.items.find(x=>x.id===id).date=addDays(1);save();render()}
-function addCat(){const n=document.getElementById('nc-name').value.trim();if(!n)return;S.cats.push({id:'c'+Date.now(),name:n,color:document.getElementById('nc-color').value});save();render()}
-function delCat(id){if(confirm('¿Eliminar categoría? Sus metas quedarán sin categoría.')){S.cats=S.cats.filter(c=>c.id!==id);save();render()}}
-
-/* Sheet */
-function drawSheet(){
-  document.getElementById('f-cats').innerHTML=S.cats.map(c=>`<button class="chip ${formCat===c.id?'on':''}" style="${formCat===c.id?'background:'+c.color:''}" onclick="formCat='${c.id}';drawSheet()">${esc(c.name)}</button>`).join('');
-  document.getElementById('f-when').innerHTML=[['today','Hoy'],['tomorrow','Mañana'],['custom','Otro día']].map(([k,l])=>`<button class="opt ${when===k?'on':''}" onclick="when='${k}';drawSheet()">${l}</button>`).join('');
-  document.getElementById('f-date').style.display=when==='custom'?'block':'none';
-}
-function openSheet(){when='today';formCat=formCat||S.cats[0]?.id;document.getElementById('f-date').value=iso(new Date());drawSheet();document.getElementById('sheet').classList.add('open')}
-function closeSheet(){document.getElementById('sheet').classList.remove('open')}
-function updPlat(){const u=document.getElementById('f-url').value;document.getElementById('plat').textContent=u?'Detectado: '+platform(u).n:''}
-async function paste(){try{const t=await navigator.clipboard.readText();document.getElementById('f-url').value=(t.match(/https?:\/\/\S+/)||[t])[0];updPlat()}catch(e){alert('Pega el link manualmente')}}
-function addItem(){
-  const url=document.getElementById('f-url').value.trim();if(!url)return;
-  const date=when==='today'?iso(new Date()):when==='tomorrow'?addDays(1):document.getElementById('f-date').value;
-  S.items.unshift({id:'i'+Date.now(),url,note:document.getElementById('f-note').value.trim(),cat:formCat,date,done:false});
-  save();document.getElementById('f-url').value='';document.getElementById('f-note').value='';updPlat();closeSheet();
-  view=date===iso(new Date())||date===addDays(1)?'today':'cal';calSel=date;render();
-}
-
-/* Recibir links compartidos (Compartir → Inspo Goals) */
-(function(){
-  const p=new URLSearchParams(location.search);
-  const raw=[p.get('url'),p.get('text'),p.get('title')].filter(Boolean).join(' ');
-  const m=raw.match(/https?:\/\/\S+/);
-  if(m){openSheet();document.getElementById('f-url').value=m[0];updPlat();history.replaceState({},'',location.pathname)}
+// ---------- Link recibido por URL (Android / atajos) ----------
+(function () {
+  const p = new URLSearchParams(location.search);
+  const raw = [p.get('url'), p.get('text'), p.get('title')].filter(Boolean).join(' ');
+  const m = raw.match(/https?:\/\/\S+/);
+  if (m) { sessionStorage.setItem('pend', m[0]); history.replaceState({}, '', location.pathname); }
 })();
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();
+const plat = u => {
+  u = (u || '').toLowerCase();
+  if (/tiktok\.com/.test(u)) return 'TikTok';
+  if (/instagram\.com|instagr\.am/.test(u)) return 'Instagram';
+  if (/pinterest\.|pin\.it/.test(u)) return 'Pinterest';
+  return u ? 'Link' : '';
+};
+
+// ---------- Auth ----------
+const errs = { 'auth/invalid-credential': 'Correo o contraseña incorrectos', 'auth/invalid-email': 'Correo no válido', 'auth/weak-password': 'La contraseña debe tener 6 o más caracteres', 'auth/email-already-in-use': 'Ese correo ya tiene cuenta, usa Entrar', 'auth/missing-password': 'Escribe la contraseña', 'auth/network-request-failed': 'Sin conexión' };
+const doAuth = async fn => {
+  $('err').textContent = '';
+  try { await fn(auth, $('em').value.trim(), $('pw').value); }
+  catch (e) { $('err').textContent = errs[e.code] || e.code || 'Error'; }
+};
+$('bin').onclick = () => doAuth(signInWithEmailAndPassword);
+$('bup').onclick = () => doAuth(createUserWithEmailAndPassword);
+$('out').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) { $('auth').style.display = 'flex'; $('app').style.display = 'none'; return; }
+  $('auth').style.display = 'none'; $('app').style.display = 'block';
+  const cache = localStorage.getItem('ig_' + u.uid);
+  if (cache) { try { data = JSON.parse(cache); } catch (e) {} }
+  render();
+  const ref = doc(db, 'users', u.uid, 'data', 'main');
+  unsub = onSnapshot(ref, snap => {
+    if (snap.exists()) {
+      const d = snap.data();
+      data = { goals: d.goals || [], cats: d.cats || DEF().cats };
+      localStorage.setItem('ig_' + u.uid, JSON.stringify(data));
+      render();
+    } else { data = DEF(); persist(); render(); }
+  });
+  const pend = sessionStorage.getItem('pend');
+  if (pend) { sessionStorage.removeItem('pend'); openSheet(null, pend); }
+});
+
+function persist() {
+  if (!user) return;
+  localStorage.setItem('ig_' + user.uid, JSON.stringify(data));
+  setDoc(doc(db, 'users', user.uid, 'data', 'main'), data).catch(e => console.error(e));
+}
+
+// ---------- Render ----------
+const catOf = id => data.cats.find(c => c.id === id);
+const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }); };
+
+function card(g) {
+  const c = catOf(g.cat);
+  return `<div class="card ${g.done ? 'done' : ''}">
+    <button class="ck" data-ck="${g.id}">${g.done ? '✓' : ''}</button>
+    <div class="body" data-ed="${g.id}">
+      <div class="t">${esc(g.note) || '(sin nota)'}</div>
+      <div class="meta">
+        ${c ? `<span class="tag" style="background:${esc(c.color)}">${esc(c.name)}</span>` : ''}
+        ${plat(g.url) ? `<span class="pl">${plat(g.url)}</span>` : ''}
+        <span>${fmt(g.date)}</span>
+        ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener" data-lnk>Abrir</a>` : ''}
+      </div></div></div>`;
+}
+
+function render() {
+  $('ttl').textContent = { hoy: 'Hoy', cal: 'Calendario', cat: 'Categorías' }[tab];
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const v = $('view');
+  if (tab === 'hoy') v.innerHTML = viewHoy();
+  else if (tab === 'cal') v.innerHTML = viewCal();
+  else v.innerHTML = viewCat();
+}
+
+function viewHoy() {
+  const t = addDays(0), tm = addDays(1);
+  let list = data.goals.filter(g => filt === 'all' || g.cat === filt);
+  const pend = list.filter(g => !g.done).sort((a, b) => a.date.localeCompare(b.date));
+  const groups = [
+    ['Atrasadas', pend.filter(g => g.date < t)],
+    ['Hoy', pend.filter(g => g.date === t)],
+    ['Mañana', pend.filter(g => g.date === tm)],
+    ['Más adelante', pend.filter(g => g.date > tm)],
+    ['Hechas', list.filter(g => g.done).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15)]
+  ];
+  let h = `<div class="chips"><button class="chip ${filt === 'all' ? 'on' : ''}" data-f="all">Todas</button>` +
+    data.cats.map(c => `<button class="chip ${filt === c.id ? 'on' : ''}" data-f="${c.id}">${esc(c.name)}</button>`).join('') + '</div>';
+  let any = false;
+  groups.forEach(([n, arr]) => { if (arr.length) { any = true; h += `<h3>${n}</h3>` + arr.map(card).join(''); } });
+  if (!any) h += '<div class="empty">Aún no hay metas.<br>Toca + para guardar tu primera inspiración ✨</div>';
+  h += `<div class="sync">Sesión: ${esc(user?.email)} · sincronizado</div>`;
+  return h;
+}
+
+function viewCal() {
+  const y = cm.getFullYear(), m = cm.getMonth();
+  const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  let h = `<div class="calh"><button data-m="-1">‹</button><b>${cm.toLocaleDateString('es', { month: 'long', year: 'numeric' })}</b><button data-m="1">›</button></div><div class="cal">`;
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(d => h += `<div class="wd">${d}</div>`);
+  for (let i = 0; i < off; i++) h += '<div class="day out"></div>';
+  for (let d = 1; d <= n; d++) {
+    const s = y + '-' + pad(m + 1) + '-' + pad(d);
+    const c = data.goals.filter(g => g.date === s).length;
+    h += `<button class="day ${s === addDays(0) ? 'today' : ''} ${s === selDay ? 'sel' : ''}" data-d="${s}">${d}<span class="dots">${'<i></i>'.repeat(Math.min(c, 3))}</span></button>`;
+  }
+  h += '</div>';
+  const day = data.goals.filter(g => g.date === selDay);
+  h += `<h3>${fmt(selDay)}</h3>` + (day.length ? day.map(card).join('') : '<div class="empty">Sin metas este día</div>');
+  return h;
+}
+
+function viewCat() {
+  return data.cats.map(c => `<div class="catrow"><div class="dot" style="background:${esc(c.color)}"></div><span>${esc(c.name)}</span><button data-dc="${c.id}">Eliminar</button></div>`).join('') +
+    `<h3>Nueva categoría</h3><input id="nc-n" placeholder="Nombre"><input id="nc-c" type="color" value="#7c3aed" style="height:48px"><button class="btn" id="nc-add">Agregar</button>`;
+}
+
+// ---------- Eventos ----------
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-lnk]')) return;
+  let el;
+  if ((el = t.closest('nav button'))) { tab = el.dataset.tab; render(); }
+  else if ((el = t.closest('[data-ck]'))) { const g = data.goals.find(x => x.id === el.dataset.ck); g.done = !g.done; persist(); render(); }
+  else if ((el = t.closest('[data-ed]'))) openSheet(el.dataset.ed);
+  else if ((el = t.closest('[data-f]'))) { filt = el.dataset.f; render(); }
+  else if ((el = t.closest('[data-m]'))) { cm = new Date(cm.getFullYear(), cm.getMonth() + Number(el.dataset.m), 1); render(); }
+  else if ((el = t.closest('[data-d]'))) { selDay = el.dataset.d; render(); }
+  else if ((el = t.closest('[data-dc]'))) { if (confirm('¿Eliminar categoría? Las metas quedarán sin categoría.')) { data.cats = data.cats.filter(c => c.id !== el.dataset.dc); if (filt === el.dataset.dc) filt = 'all'; persist(); render(); } }
+  else if (t.id === 'nc-add') { const n = $('nc-n').value.trim(); if (!n) return; data.cats.push({ id: 'c' + uid8(), name: n, color: $('nc-c').value }); persist(); render(); }
+});
+$('fab').onclick = () => openSheet();
+
+// ---------- Formulario ----------
+function setQ(q) {
+  qd = q;
+  document.querySelectorAll('.row [data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === String(q)));
+  if (q === 0 || q === 1) $('f-date').value = addDays(q);
+}
+function updPlat() { const p = plat($('f-url').value); $('plat').textContent = p ? 'Detectado: ' + p : ''; }
+function openSheet(id, url) {
+  editId = id || null;
+  const g = id ? data.goals.find(x => x.id === id) : null;
+  $('sh-t').textContent = g ? 'Editar meta' : 'Nueva meta';
+  $('f-url').value = g ? g.url : (url || '');
+  $('f-note').value = g ? g.note : '';
+  $('f-cat').innerHTML = '<option value="">Sin categoría</option>' + data.cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('f-cat').value = g ? g.cat : (filt !== 'all' ? filt : (data.cats[0]?.id || ''));
+  $('f-date').value = g ? g.date : addDays(0);
+  document.querySelectorAll('.row [data-q]').forEach(b => b.classList.remove('on'));
+  if (!g) setQ(0);
+  $('del').style.display = g ? 'block' : 'none';
+  updPlat();
+  $('sheet').classList.add('open');
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+$('cancel').onclick = closeSheet;
+$('f-url').oninput = updPlat;
+document.querySelectorAll('.row [data-q]').forEach(b => b.onclick = () => {
+  if (b.dataset.q === 'x') { setQ('x'); $('f-date').showPicker?.(); $('f-date').focus(); } else setQ(Number(b.dataset.q));
+});
+$('f-date').onchange = () => { document.querySelectorAll('.row [data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === 'x')); };
+$('paste').onclick = async () => {
+  try { $('f-url').value = (await navigator.clipboard.readText()).trim(); updPlat(); }
+  catch (e) { alert('Mantén presionado el campo del link y elige Pegar.'); }
+};
+$('save').onclick = () => {
+  const o = { url: $('f-url').value.trim(), note: $('f-note').value.trim(), cat: $('f-cat').value, date: $('f-date').value || addDays(0) };
+  if (!o.url && !o.note) { alert('Agrega un link o una nota'); return; }
+  if (editId) Object.assign(data.goals.find(x => x.id === editId), o);
+  else data.goals.push({ id: uid8() + Date.now().toString(36), done: false, created: Date.now(), ...o });
+  persist(); closeSheet(); render();
+};
+$('del').onclick = () => { if (confirm('¿Eliminar esta meta?')) { data.goals = data.goals.filter(g => g.id !== editId); persist(); closeSheet(); render(); } };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
