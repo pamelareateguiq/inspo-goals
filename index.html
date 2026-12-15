@@ -260,11 +260,16 @@ const getSet = () => { const s = data.settings || {}; return { ...DS(), ...s, on
 const SL = [['m', '☀️ Mañana'], ['a', '🌤️ Tarde'], ['n', '🌙 Noche']];
 const APP_URL = 'https://pamelareateguiq.github.io/inspo-goals/';
 
-function toast(msg) {
+let undoId = null;
+function toast(msg, undo) {
+  undoId = undo || null;
   const t = $('toast'); t.textContent = msg; t.style.display = 'block';
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 6000);
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.display = 'none'; undoId = null; }, 6000);
 }
-$('toast').onclick = () => { $('toast').style.display = 'none'; };
+$('toast').onclick = () => {
+  if (undoId) { const g = data.goals.find(x => x.id === undoId); if (g) { g.done = false; g.doneAt = null; persist(); render(); } undoId = null; }
+  $('toast').style.display = 'none';
+};
 async function notify(title, body, force) {
   if (!force && !getSet().inapp) return;
   toast('🔔 ' + title + (body ? ' · ' + body : ''));
@@ -525,6 +530,19 @@ function moveCat(id, dir) {
   [data.cats[i], data.cats[j]] = [data.cats[j], data.cats[i]];
   persist(); render();
 }
+function toggleDone(id) {
+  const g = data.goals.find(x => x.id === id);
+  if (!g) return;
+  if (!g.done) {
+    if (!confirm('¿Marcar esta meta como hecha?')) return;
+    g.done = true; g.doneAt = addDays(0);
+    persist(); render();
+    toast('✅ Marcada como hecha · toca aquí para deshacer', g.id);
+  } else {
+    g.done = false; g.doneAt = null;
+    persist(); render();
+  }
+}
 document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) openG[g] = e.target.open; }, true);
 document.addEventListener('click', e => {
   const t = e.target;
@@ -537,7 +555,7 @@ document.addEventListener('click', e => {
   else if (t.closest('[data-selcancel]')) setSelMode(false);
   else if (t.closest('[data-selatr]')) { lateIds().forEach(id => sel.add(id)); refreshSel(); }
   else if ((el = t.closest('[data-mv]'))) moveSel(addDays(Number(el.dataset.mv)));
-  else if ((el = t.closest('[data-ck]'))) { const g = data.goals.find(x => x.id === el.dataset.ck); g.done = !g.done; g.doneAt = g.done ? addDays(0) : null; persist(); render(); }
+  else if ((el = t.closest('[data-ck]'))) toggleDone(el.dataset.ck);
   else if ((el = t.closest('[data-ed]'))) openSheet(el.dataset.ed);
   else if ((el = t.closest('[data-f]'))) { filt = el.dataset.f; render(); }
   else if ((el = t.closest('[data-m]'))) { cm = new Date(cm.getFullYear(), cm.getMonth() + Number(el.dataset.m), 1); render(); }
