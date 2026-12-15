@@ -93,6 +93,20 @@ label.l{display:block;font-size:13px;color:#6b6580;margin:2px 2px 4px}
 .glinks a{color:#7c3aed;font-weight:600}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;background:#1f1b2e;color:#fff;padding:12px 14px;border-radius:14px;z-index:30;display:none;font-size:14px}
 .time{color:#b45309;font-weight:600}
+.selbar{display:flex;gap:8px;margin:0 0 8px}
+.selbar button{flex:1;padding:9px;border-radius:12px;border:1px solid #d9d4e8;background:#fff;color:#5b21b6;font-weight:600;font-size:14px}
+.card.sel{outline:2px solid #7c3aed;background:#f5f0ff}
+.sq{width:28px;height:28px;border-radius:8px;border:2px solid #c9c1e3;background:#fff;flex:none;color:#fff;text-align:center;line-height:24px;font-size:16px}
+.card.sel .sq{background:#7c3aed;border-color:#7c3aed}
+.mvbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e8e4f3;padding:10px 12px;z-index:5;box-shadow:0 -4px 12px rgba(60,40,120,.12)}
+.mvbar .r{display:flex;gap:6px;align-items:center}
+.mvbar .r+.r{margin-top:8px}
+.mvbar button{flex:1;padding:10px 4px;border-radius:10px;border:0;background:#7c3aed;color:#fff;font-weight:600;font-size:14px}
+.mvbar button.g{background:#ece7fa;color:#5b21b6}
+.mvbar input{flex:1.3;margin:0;padding:8px;font-size:14px}
+.mvbar .info{flex:1;font-size:13px;color:#6b6580}
+body.selmode .fab{display:none}
+body.selmode #app{padding-bottom:260px}
 </style>
 </head>
 <body>
@@ -180,6 +194,7 @@ const DEF = () => ({ goals: [], settings: null, cats: [
 let user = null, data = DEF(), tab = 'hoy', filt = 'all', editId = null, qd = 0, qs = '';
 let cm = new Date(), selDay = iso(new Date()), unsub = null, prevCat = '';
 const openG = { 'Atrasadas': true, 'Hoy': true, 'Mañana': true, 'Más adelante': true, 'Hechas': false };
+let selMode = false; const sel = new Set();
 
 // ---------- Link recibido por URL ----------
 (function () {
@@ -231,7 +246,7 @@ onAuthStateChanged(auth, u => {
   if (pend) { sessionStorage.removeItem('pend'); openSheet(null, pend); }
 });
 
-const isEditing = () => { const a = document.activeElement; return a && a.matches && a.matches('.catrow input, .slot input, #q'); };
+const isEditing = () => { const a = document.activeElement; return a && a.matches && a.matches('.catrow input, .slot input, #q, #mv-date'); };
 
 function persist() {
   if (!user) return;
@@ -341,15 +356,36 @@ function gcalDaily(k) {
     '&dates=' + s + '/' + e + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent(APP_URL);
 }
 
+// ---------- Mover varias metas ----------
+const lateIds = () => data.goals.filter(g => !g.done && g.date < addDays(0) && (filt === 'all' || g.cat === filt)).map(g => g.id);
+function setSelMode(on, pre) {
+  selMode = on; sel.clear();
+  if (on && pre) lateIds().forEach(id => sel.add(id));
+  document.body.classList.toggle('selmode', on);
+  render();
+}
+function refreshSel() {
+  $('list').innerHTML = listHtml();
+  const c = $('selcount'); if (c) c.textContent = sel.size;
+}
+function moveSel(d) {
+  if (!sel.size) { toast('Selecciona al menos una meta'); return; }
+  const n = sel.size;
+  data.goals.forEach(g => { if (sel.has(g.id)) g.date = d; });
+  persist(); setSelMode(false);
+  toast('✅ ' + n + (n === 1 ? ' meta pasada' : ' metas pasadas') + ' a ' + fmt(d));
+}
+
 // ---------- Render ----------
 const catOf = id => data.cats.find(c => c.id === id);
 const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }); };
 
 function card(g) {
-  const c = catOf(g.cat);
-  return `<div class="card ${g.done ? 'done' : ''}">
-    <button class="ck" data-ck="${g.id}">${g.done ? '✓' : ''}</button>
-    <div class="body" data-ed="${g.id}">
+  const c = catOf(g.cat), on = sel.has(g.id);
+  const lead = selMode ? `<div class="sq">${on ? '✓' : ''}</div>` : `<button class="ck" data-ck="${g.id}">${g.done ? '✓' : ''}</button>`;
+  return `<div class="card ${g.done ? 'done' : ''} ${on ? 'sel' : ''}" ${selMode ? `data-sel="${g.id}"` : ''}>
+    ${lead}
+    <div class="body" ${selMode ? '' : `data-ed="${g.id}"`}>
       <div class="t">${esc(g.note) || '(sin nota)'}</div>
       <div class="meta">
         ${c ? `<span class="tag" style="background:${esc(c.color)}">${esc(c.name)}</span>` : ''}
@@ -420,6 +456,13 @@ function viewHoy() {
   h += `<input id="q" type="search" placeholder="🔍 Buscar por nota, link o categoría" value="${esc(qs)}">`;
   h += `<div class="chips"><button class="chip ${filt === 'all' ? 'on' : ''}" data-f="all">Todas</button>` +
     data.cats.map(c => `<button class="chip ${filt === c.id ? 'on' : ''}" data-f="${c.id}">${esc(c.name)}</button>`).join('') + '</div>';
+  if (selMode) {
+    h += `<div class="mvbar"><div class="r"><span class="info"><b id="selcount">${sel.size}</b> seleccionadas</span><button class="g" data-selatr>Atrasadas</button><button class="g" data-selcancel>Cancelar</button></div>
+      <div class="r"><button data-mv="0">Hoy</button><button data-mv="1">Mañana</button><input type="date" id="mv-date"></div></div>`;
+  } else {
+    const late = lateIds().length;
+    h += `<div class="selbar">${late ? `<button data-lateall>↪️ Pasar atrasadas (${late})</button>` : ''}<button data-selmode>☑️ Seleccionar</button></div>`;
+  }
   h += `<div id="list">${listHtml()}</div>`;
   h += `<div class="sync">Sesión: ${esc(user?.email)} · sincronizado</div>`;
   return h;
@@ -487,7 +530,13 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-lnk]')) return;
   let el;
-  if ((el = t.closest('nav button'))) { tab = el.dataset.tab; render(); }
+  if ((el = t.closest('nav button'))) { tab = el.dataset.tab; if (selMode) setSelMode(false); render(); }
+  else if ((el = t.closest('[data-sel]'))) { const id = el.dataset.sel; if (sel.has(id)) sel.delete(id); else sel.add(id); refreshSel(); }
+  else if (t.closest('[data-selmode]')) setSelMode(true);
+  else if (t.closest('[data-lateall]')) setSelMode(true, true);
+  else if (t.closest('[data-selcancel]')) setSelMode(false);
+  else if (t.closest('[data-selatr]')) { lateIds().forEach(id => sel.add(id)); refreshSel(); }
+  else if ((el = t.closest('[data-mv]'))) moveSel(addDays(Number(el.dataset.mv)));
   else if ((el = t.closest('[data-ck]'))) { const g = data.goals.find(x => x.id === el.dataset.ck); g.done = !g.done; g.doneAt = g.done ? addDays(0) : null; persist(); render(); }
   else if ((el = t.closest('[data-ed]'))) openSheet(el.dataset.ed);
   else if ((el = t.closest('[data-f]'))) { filt = el.dataset.f; render(); }
@@ -512,6 +561,7 @@ document.addEventListener('change', e => {
   else if (d.slot && t.value) { data.settings = { ...getSet(), [d.slot]: t.value }; persist(); }
   else if (d.son) { const s = getSet(); data.settings = { ...s, on: { ...s.on, [d.son]: t.checked } }; persist(); render(); }
   else if (t.id === 'inapp') { data.settings = { ...getSet(), inapp: t.checked }; persist(); }
+  else if (t.id === 'mv-date') { if (t.value) moveSel(t.value); }
   else if (t.id === 'f-cat') {
     if (t.value === '__new') {
       const n = (prompt('Nombre de la nueva categoría:') || '').trim();
@@ -523,9 +573,9 @@ document.addEventListener('change', e => {
 $('fab').onclick = () => openSheet();
 
 // ---------- Formulario ----------
-function fillCats(sel) {
+function fillCats(selId) {
   $('f-cat').innerHTML = '<option value="">Sin categoría</option>' + data.cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + '<option value="__new">➕ Nueva categoría…</option>';
-  $('f-cat').value = sel || ''; prevCat = $('f-cat').value;
+  $('f-cat').value = selId || ''; prevCat = $('f-cat').value;
 }
 function setQ(q) {
   qd = q;
